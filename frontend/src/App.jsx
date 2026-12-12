@@ -43,6 +43,42 @@ function App() {
     fetchAssets();
   }, []);
 
+  // Automatically update sidebar highlight while scrolling
+  useEffect(() => {
+    const handleScroll = () => {
+      const sectionIds = [
+        "dashboard",
+        "reservation-form",
+        "booking",
+        "add-asset",
+        "inventory",
+      ];
+
+      const scrollPosition = window.scrollY + 160;
+      let currentSection = "dashboard";
+
+      sectionIds.forEach((sectionId) => {
+        const section = document.getElementById(sectionId);
+
+        if (section && section.offsetTop <= scrollPosition) {
+          currentSection = sectionId;
+        }
+      });
+
+      setActiveSection(currentSection);
+    };
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    handleScroll();
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
   // Display success or error messages
   const showMessage = (text, isError = false) => {
     setMessage(text);
@@ -73,7 +109,7 @@ function App() {
         },
         body: JSON.stringify({
           id: Number(selectedAsset),
-          reserved_by: reservedBy,
+          reserved_by: reservedBy.trim(),
           reservation_date: reservationDate,
         }),
       });
@@ -146,7 +182,7 @@ function App() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          asset_name: newAssetName,
+          asset_name: newAssetName.trim(),
         }),
       });
 
@@ -188,7 +224,7 @@ function App() {
   );
 
   return (
-    <div className="app-shell" id="dashboard">
+    <div className="app-shell">
 
       {/* Sidebar */}
       <aside className="sidebar">
@@ -210,7 +246,7 @@ function App() {
 
         <button
           className={`nav-item ${
-            activeSection === "booking" ? "active" : ""
+            activeSection === "reservation-form" ? "active" : ""
           }`}
           onClick={() => navigateTo("booking")}
         >
@@ -249,7 +285,8 @@ function App() {
       {/* Main dashboard */}
       <main className="main-area">
 
-        <header className="topbar">
+        {/* Dashboard header */}
+        <header className="topbar" id="dashboard">
           <div>
             <p className="eyebrow">OVERVIEW / DASHBOARD</p>
             <h1 className="page-title">Asset Dashboard</h1>
@@ -258,14 +295,35 @@ function App() {
             </p>
           </div>
 
-          <div className="date-label">
-            {new Date().toLocaleDateString("en-IN", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })}
+          <div className="topbar-actions">
+            <div className="date-label">
+              {new Date().toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })}
+            </div>
+
+            <button
+              className="do-reservation-button"
+              onClick={() => navigateTo("reservation-form")}
+            >
+              + Do Reservation
+            </button>
           </div>
         </header>
+
+        {/* Success and error messages */}
+        {message && (
+          <div
+            className={`message ${
+              messageError ? "error" : ""
+            }`}
+            role="status"
+          >
+            {message}
+          </div>
+        )}
 
         {/* Statistics */}
         <section className="stats-grid">
@@ -301,13 +359,101 @@ function App() {
           </div>
         </section>
 
+        {/* Main reservation section */}
+        <section
+          className="content-card reservation-priority"
+          id="reservation-form"
+        >
+          <div className="card-heading">
+            <div>
+              <span className="reservation-label">
+                PRIMARY ACTION
+              </span>
+              <h2>Do Reservation</h2>
+              <p>
+                Select an available asset and complete your booking.
+              </p>
+            </div>
+          </div>
+
+          {availableAssets.length === 0 ? (
+            <p className="no-available-assets">
+              All assets are currently reserved. Please check again
+              after an asset has been released.
+            </p>
+          ) : (
+            <form onSubmit={handleReservation}>
+              <div className="form-grid">
+
+                <div className="form-group">
+                  <label htmlFor="asset">Select Available Asset</label>
+                  <select
+                    id="asset"
+                    value={selectedAsset}
+                    onChange={(event) =>
+                      setSelectedAsset(event.target.value)
+                    }
+                    required
+                  >
+                    <option value="">Choose an asset</option>
+
+                    {availableAssets.map((asset) => (
+                      <option key={asset.id} value={asset.id}>
+                        {asset.asset_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="employee">Reserved By</label>
+                  <input
+                    id="employee"
+                    type="text"
+                    value={reservedBy}
+                    onChange={(event) =>
+                      setReservedBy(event.target.value)
+                    }
+                    placeholder="Enter employee name"
+                    maxLength={100}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="date">Reservation Date</label>
+                  <input
+                    id="date"
+                    type="date"
+                    value={reservationDate}
+                    onChange={(event) =>
+                      setReservationDate(event.target.value)
+                    }
+                    min={new Date().toLocaleDateString("en-CA")}
+                    required
+                  />
+                </div>
+
+              </div>
+
+              <button
+                className="reserve-button"
+                type="submit"
+                disabled={processing}
+              >
+                {processing ? "Processing..." : "Confirm Reservation"}
+              </button>
+            </form>
+          )}
+        </section>
+
         {/* Booking matrix */}
         <section className="content-card" id="booking">
           <div className="card-heading">
             <div>
               <h2>Asset Booking Matrix</h2>
               <p>
-                View the current availability of all resources.
+                Check which assets are available before booking.
               </p>
             </div>
           </div>
@@ -345,83 +491,22 @@ function App() {
                     ? `Reserved by ${asset.reserved_by}`
                     : "Ready for reservation"}
                 </p>
+
+                {!asset.reserved_by && (
+                  <button
+                    type="button"
+                    className="matrix-reserve-link"
+                    onClick={() => {
+                      setSelectedAsset(String(asset.id));
+                      navigateTo("reservation-form");
+                    }}
+                  >
+                    Reserve this asset →
+                  </button>
+                )}
               </div>
             ))}
           </div>
-        </section>
-
-        {/* Reservation form */}
-        <section className="content-card" id="reservation-form">
-          <div className="card-heading">
-            <div>
-              <h2>New Reservation</h2>
-              <p>Allocate an available asset to an employee.</p>
-            </div>
-          </div>
-
-          <form onSubmit={handleReservation}>
-            <div className="form-grid">
-
-              <div className="form-group">
-                <label htmlFor="asset">Select Asset</label>
-                <select
-                  id="asset"
-                  value={selectedAsset}
-                  onChange={(event) =>
-                    setSelectedAsset(event.target.value)
-                  }
-                  required
-                >
-                  <option value="">Choose an asset</option>
-
-                  {availableAssets.map((asset) => (
-                    <option key={asset.id} value={asset.id}>
-                      {asset.asset_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="employee">Reserved By</label>
-                <input
-                  id="employee"
-                  type="text"
-                  value={reservedBy}
-                  onChange={(event) =>
-                    setReservedBy(event.target.value)
-                  }
-                  placeholder="Enter employee name"
-                  maxLength={100}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="date">Reservation Date</label>
-                <input
-                  id="date"
-                  type="date"
-                  value={reservationDate}
-                  onChange={(event) =>
-                    setReservationDate(event.target.value)
-                  }
-                  required
-                />
-              </div>
-
-            </div>
-
-            <button
-              className="reserve-button"
-              type="submit"
-              disabled={
-                processing || availableAssets.length === 0
-              }
-            >
-              {processing ? "Please wait..." : "+ Reserve Asset"}
-            </button>
-          </form>
         </section>
 
         {/* Add asset form */}
@@ -546,18 +631,6 @@ function App() {
             </table>
           </div>
         </section>
-
-        {/* Success and error messages */}
-        {message && (
-          <div
-            className={`message ${
-              messageError ? "error" : ""
-            }`}
-            role="status"
-          >
-            {message}
-          </div>
-        )}
 
         <footer className="footer-note">
           AssetFlow · Asset Reservation Management System

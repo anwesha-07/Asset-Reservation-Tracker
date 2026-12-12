@@ -669,3 +669,90 @@
   }
 }
 
+
+/* Dashboard header actions */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.do-reservation-button {
+  background: #2463eb;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.do-reservation-button:hover {
+  background: #174bc2;
+  transform: translateY(-2px);
+}
+
+/* Reservation section priority */
+.reservation-priority {
+  border: 2px solid #2463eb;
+  scroll-margin-top: 25px;
+}
+
+.reservation-label {
+  display: inline-block;
+  color: #2463eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.reservation-priority .card-heading h2 {
+  font-size: 24px;
+}
+
+.no-available-assets {
+  background: #fff4df;
+  color: #885500;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+/* Reserve directly from booking matrix */
+.matrix-reserve-link {
+  margin-top: 12px;
+  border: none;
+  background: transparent;
+  color: #2463eb;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 5px 0;
+}
+
+.matrix-reserve-link:hover {
+  text-decoration: underline;
+}
+
+/* Smooth navigation and section positioning */
+#dashboard,
+#reservation-form,
+#booking,
+#add-asset,
+#inventory {
+  scroll-margin-top: 25px;
+}
+
+/* Responsive header */
+@media (max-width: 650px) {
+  .topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .do-reservation-button {
+    padding: 11px 15px;
+  }
+}

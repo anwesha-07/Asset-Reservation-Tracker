@@ -118,6 +118,12 @@ def reserve_asset():
             "error": "Invalid date. Use YYYY-MM-DD format"
         }), 400
 
+
+        # Prevent reservation dates in the past
+    if parsed_date.date() < datetime.today().date():
+        return jsonify({
+            "error": "Reservation date cannot be in the past"
+        }), 400
     connection = get_db_connection()
 
     try:
