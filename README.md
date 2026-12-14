@@ -1,38 +1,121 @@
 # Asset Reservation Tracker
 
-**Assignment ID:** 114
+**Assignment ID:** 114  
+**Project Name:** Asset Reservation Tracker  
+**Technology Stack:** React, Flask, SQLite
 
-## 1. Project Overview
+---
 
-The Asset Reservation Tracker is a web-based application designed to manage and reserve shared organizational assets such as laptops, projectors, monitors, and other equipment.
+## 1. Problem Statement
 
-Users can view available and reserved assets, make reservations, release reservations, and add new assets to the inventory.
+Organizations use different hardware resources and equipment, such as laptops, projectors, monitors, and other shared assets. Managing the availability and reservations of these resources manually can lead to confusion, duplicate bookings, and difficulty tracking who has reserved an asset.
 
-The application provides a simple dashboard with asset statistics and a booking matrix to make asset availability easy to understand.
+The objective of this project is to develop a simple Asset Reservation Tracker that allows users to view available assets, reserve an asset for a particular date, and manage existing reservations through a centralized interface.
 
-## 2. Technologies Used
+The system aims to prevent duplicate reservations and provide clear visibility of asset availability.
 
-### Frontend
-- React.js
-- Vite
-- CSS
+## 2. Introduction to the Proposed Solution
 
-### Backend
-- Python
-- Flask
-- Flask-CORS
+The Asset Reservation Tracker is a web-based application developed using React, Flask, and SQLite.
 
-### Database
-- SQLite
+It provides a centralized dashboard where users can view the asset catalogue, check reservation status, make reservations, add new assets, and release previously reserved assets.
 
-### Testing
-- Python unittest
-- Flask test client
+### Main Features
 
-## 3. Project Structure
+- **Dashboard:** Displays total assets, available assets, and reserved assets.
+- **Asset Booking Matrix:** Provides a visual representation of asset availability.
+- **Do Reservation:** Allows users to select an available asset, enter their name, and choose a reservation date.
+- **Date Validation:** Prevents past dates. Today's date and future dates are accepted.
+- **Add New Asset:** Allows users to add new assets to the catalogue while preventing duplicate asset names.
+- **Release Asset:** Allows a reserved asset to be released and made available again.
+- **Asset Inventory:** Displays asset details and their current reservation status.
+- **Conflict Prevention:** Prevents an already-reserved asset from being reserved again.
+- **Responsive Navigation:** Provides sidebar navigation with active-section highlighting.
+
+### Reservation Workflow
+
+1. Open the Asset Booking Matrix to view available and reserved assets.
+2. Select an available asset.
+3. Open the Do Reservation form.
+4. Enter the reserver's name and select a reservation date.
+5. Submit the reservation.
+6. The asset status changes to reserved and is displayed in amber.
+7. After the reservation is no longer required, the asset can be released.
+
+## 3. Hardware and Software Requirements for Development and Usage
+
+### Hardware Requirements
+
+| Component | Minimum Requirement | Recommended |
+|---|---|---|
+| Processor | Dual-core processor | Intel Core i3 or equivalent |
+| RAM | 4 GB | 8 GB or more |
+| Storage | 500 MB free space | 1 GB or more |
+| Display | Standard display | 1366 × 768 or higher |
+| Internet | Required for initial dependency installation | Stable internet connection |
+
+These are practical development and usage recommendations; the application does not require dedicated GPU hardware.
+
+### Software Requirements
+
+| Software | Requirement |
+|---|---|
+| Operating System | Windows, Linux, or macOS |
+| Python | 3.10 or above |
+| Node.js | 18 or above |
+| npm | Installed with Node.js |
+| Database | SQLite |
+| Code Editor | Visual Studio Code (recommended) |
+| Browser | Chrome, Edge, Firefox, or another modern browser |
+| API Testing Tool | Postman (optional) |
+| Version Control | Git and GitHub (optional) |
+
+## 4. List of Dependencies
+
+The project uses the following dependencies.
+
+### Backend Dependencies
+
+| Dependency | Purpose |
+|---|---|
+| Python | Backend programming language |
+| Flask | REST API development |
+| Flask-CORS | Allows communication between frontend and backend |
+| SQLite3 | Database management |
+| unittest | Backend unit testing |
+
+The Python packages are listed in `backend/requirements.txt`.
+
+Install them using:
+
+```bash
+pip install -r backend/requirements.txt
+```
+
+### Frontend Dependencies
+
+| Dependency | Purpose |
+|---|---|
+| React | Building the user interface |
+| React DOM | Rendering React components |
+| Vite | Frontend development server and build tool |
+| CSS | Styling and responsive layout |
+
+The frontend dependencies and their versions are maintained in `frontend/package.json`.
+
+Install them using:
+
+```bash
+cd frontend
+npm install
+```
+
+## 5. Configuration and Implementation Guide
+
+### 5.1 Project Structure
 
 ```text
-Simpsoft_Asset_Tracker_Enhanced/
+Asset-Reservation-Tracker/
 │
 ├── backend/
 │   ├── app.py
@@ -45,79 +128,121 @@ Simpsoft_Asset_Tracker_Enhanced/
 │
 ├── frontend/
 │   ├── src/
-│   ├── public/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── index.css
+│   │   └── main.jsx
 │   ├── package.json
+│   ├── package-lock.json
 │   └── index.html
 │
 ├── app.db
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
-## 4. Installation and Setup
+### 5.2 Database Configuration
 
-### Prerequisites
-- Python 3.10 or later
-- Node.js and npm
+The application uses SQLite as its database.
 
-### Backend Setup
+The database contains a single table named `assets`.
 
-Open a terminal in the project directory.
+**Table: assets**
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | INTEGER | Primary key, auto-increment |
+| asset_name | TEXT | Name of the asset |
+| reserved_by | TEXT | Name of the person reserving the asset; nullable |
+| reservation_date | DATE | Reservation date; nullable |
+
+The database is initialized through the backend database configuration. The supplied `app.db` contains sample asset records.
+
+### 5.3 Backend Setup
+
+**Step 1: Open the project directory**
 
 ```bash
-cd backend
+cd Asset-Reservation-Tracker
+```
+
+**Step 2: Create a Python virtual environment**
+
+```bash
 python -m venv venv
 ```
 
-Activate the virtual environment on Windows:
+**Step 3: Activate the virtual environment**
+
+For Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+**Step 4: Install backend dependencies**
 
 ```bash
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 ```
 
-Start the Flask server:
+**Step 5: Start the Flask server**
 
 ```bash
+cd backend
 python app.py
 ```
 
-Backend URL:
+The backend server will run at:
 
 `http://127.0.0.1:5000`
 
-### Frontend Setup
+### 5.4 Frontend Setup
 
-Open another terminal:
+Open a second terminal.
+
+**Step 1: Navigate to the frontend directory**
 
 ```bash
 cd frontend
+```
+
+**Step 2: Install dependencies**
+
+```bash
 npm install
+```
+
+**Step 3: Start the React development server**
+
+```bash
 npm run dev
 ```
 
-Frontend URL:
+The frontend will be available at:
 
 `http://localhost:5173`
 
-## 5. API Endpoints
+Open this address in your browser to use the application.
+
+### 5.5 API Endpoints
+
+The Flask backend provides the following REST API endpoints.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/assets` | Retrieve all assets |
-| POST | `/api/reserve-asset` | Reserve an available asset |
-| POST | `/api/release-asset` | Release a reservation |
-| POST | `/api/add-asset` | Add a new asset |
+| GET | `/api/assets` | Retrieves all assets and their reservation status |
+| POST | `/api/reserve-asset` | Reserves an available asset |
+| POST | `/api/release-asset` | Releases a reserved asset |
+| POST | `/api/add-asset` | Adds a new asset to the catalogue |
 
-### Example: Reserve an Asset
+**Example: Reserve an Asset**
 
-**POST** `/api/reserve-asset`
+Endpoint:
 
-Request body:
+`POST http://127.0.0.1:5000/api/reserve-asset`
+
+Request Body:
 
 ```json
 {
@@ -127,9 +252,13 @@ Request body:
 }
 ```
 
-### Example: Release an Asset
+**Example: Release an Asset**
 
-**POST** `/api/release-asset`
+Endpoint:
+
+`POST http://127.0.0.1:5000/api/release-asset`
+
+Request Body:
 
 ```json
 {
@@ -137,9 +266,13 @@ Request body:
 }
 ```
 
-### Example: Add an Asset
+**Example: Add a New Asset**
 
-**POST** `/api/add-asset`
+Endpoint:
+
+`POST http://127.0.0.1:5000/api/add-asset`
+
+Request Body:
 
 ```json
 {
@@ -147,55 +280,76 @@ Request body:
 }
 ```
 
-## 6. Database Structure
+### 5.6 Running Backend Unit Tests
 
-The application uses an SQLite database with a single table named `assets`.
+The backend includes unit tests for important API operations and validations.
 
-| Field | Data Type | Description |
-|---|---|---|
-| id | INTEGER | Primary key |
-| asset_name | TEXT | Name of the asset |
-| reserved_by | TEXT | Name of the person reserving the asset; nullable |
-| reservation_date | DATE | Reservation date; nullable |
-
-An asset is considered available when `reserved_by` and `reservation_date` are NULL.
-
-The database initialization process creates the table and inserts sample assets when they are missing.
-
-## 7. Automated Testing
-
-The backend includes automated API tests using Python's built-in `unittest` framework.
-
-To execute the tests, open a terminal inside the `backend` directory and run:
+From the backend directory, run:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The test suite covers asset retrieval, reservation, duplicate reservation prevention, input validation, releasing assets, and adding new assets.
+The tests use a temporary database to avoid modifying the application's actual database.
 
-## 8. Key Features
+## 6. Frequently Asked Questions (FAQ)
 
-- Dashboard with total, available, and reserved asset statistics.
-- Booking matrix with visual availability indicators.
-- Reserve available assets.
-- Release existing reservations.
-- Add new assets to the inventory.
-- Prevent duplicate reservations.
-- Prevent duplicate asset names.
-- Input validation and error handling.
-- SQLite database persistence.
-- Reservation date validation: only today's date and future dates are accepted.
+**Q1. What is the purpose of the Asset Reservation Tracker?**
 
-## 9. Assumptions and Limitations
+It helps users view asset availability, reserve assets, add new assets, and manage existing reservations through a centralized application.
+
+**Q2. Which technologies are used in this project?**
+
+React and Vite are used for the frontend, Flask is used for the backend API, and SQLite is used for database storage.
+
+**Q3. Can an already-reserved asset be reserved again?**
+
+No. The application checks the current reservation status and prevents duplicate reservations.
+
+**Q4. Can users select a past reservation date?**
+
+No. The application accepts only today's date or a future date. Past dates are rejected by both frontend and backend validation.
+
+**Q5. What does the amber colour indicate?**
+
+Amber indicates that an asset is currently reserved and unavailable for another reservation.
+
+**Q6. How can a reserved asset become available again?**
+
+The user can use the Release Asset option. This clears the reservation details and makes the asset available again.
+
+**Q7. Can new assets be added?**
+
+Yes. Users can add new assets through the Add New Asset section. Duplicate asset names are not accepted.
+
+**Q8. Does the application support multiple time-slot bookings?**
+
+No. The current implementation supports one reservation record per asset with a reservation date. It does not implement hourly or multiple time-slot bookings.
+
+**Q9. Does the application have user authentication?**
+
+No. Authentication and role-based access control are not included in the current assignment implementation.
+
+**Q10. Which ports are used by the application?**
+
+The Flask backend uses port `5000`, and the Vite frontend development server uses port `5173`.
+
+**Q11. Is Postman required to run the application?**
+
+No. Postman is optional and can be used to test the backend API endpoints independently.
+
+## 7. Assumptions and Limitations
 
 - Each asset can have only one active reservation at a time.
-- Reservation dates are stored but do not automatically expire.
-- The application does not currently implement user authentication or role-based access control.
-- The release and add-asset features are prototype management enhancements. Anyone with access to the application or its API can currently use these operations.
-- The application is intended as a demonstration project, not a production-ready asset management system.
+- Reservation dates are stored in `YYYY-MM-DD` format.
+- Past reservation dates are not accepted.
+- The application does not automatically release assets based on the reservation date.
+- Time-slot-based reservations and booking duration management are not implemented.
+- User authentication and role-based permissions are not included.
+- The application is developed as a lightweight assignment solution and is not intended to be a production-ready enterprise asset management system.
 
 ---
 
-**Assignment:** Asset Reservation Tracker  
-**Assignment ID:** 114
+**Assignment ID: 114 – The Asset Reservation Tracker**
+
+**Developed using React, Flask, and SQLite.**
